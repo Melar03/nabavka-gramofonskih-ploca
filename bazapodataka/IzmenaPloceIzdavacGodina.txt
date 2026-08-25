@@ -1,0 +1,16 @@
+USE `GramofonskePloce_VP_2026`;
+
+ALTER TABLE `gramofonska_ploca`
+ADD COLUMN `Izdavac` VARCHAR(100) NOT NULL DEFAULT '' AFTER `Cena`,
+ADD COLUMN `GodinaIzdanja` SMALLINT NULL AFTER `Izdavac`;
+
+UPDATE `gramofonska_ploca` SET `Izdavac` = 'Harvest', `GodinaIzdanja` = 1973 WHERE `KataloskiBroj` = '5099750442227';
+UPDATE `gramofonska_ploca` SET `Izdavac` = 'Apple', `GodinaIzdanja` = 1969 WHERE `KataloskiBroj` = '602527819731';
+UPDATE `gramofonska_ploca` SET `Izdavac` = 'Columbia', `GodinaIzdanja` = 1959 WHERE `KataloskiBroj` = '88875134911';
+
+UPDATE `gramofonska_ploca`
+SET `Izdavac` = 'Nepoznat', `GodinaIzdanja` = 1900
+WHERE `Izdavac` = '' OR `GodinaIzdanja` IS NULL;
+
+ALTER TABLE `gramofonska_ploca`
+MODIFY COLUMN `GodinaIzdanja` SMALLINT NOT NULL;

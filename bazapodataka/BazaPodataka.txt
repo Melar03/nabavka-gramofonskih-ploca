@@ -1,0 +1,121 @@
+CREATE DATABASE IF NOT EXISTS `GramofonskePloce_VP_2026`
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+
+USE `GramofonskePloce_VP_2026`;
+
+SET FOREIGN_KEY_CHECKS = 0;
+
+DROP TABLE IF EXISTS `stavka_nabavke`;
+DROP TABLE IF EXISTS `nabavka`;
+DROP TABLE IF EXISTS `gramofonska_ploca`;
+DROP TABLE IF EXISTS `muzicki_zanr`;
+DROP TABLE IF EXISTS `KORISNIK`;
+
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- Šifarnik muzičkih žanrova (pomoćna tabela)
+CREATE TABLE `muzicki_zanr`
+(
+   `Oznaka` CHAR(2) NOT NULL PRIMARY KEY,
+   `Naziv` VARCHAR(50) NOT NULL,
+   `UkupanBrojPloca` INT NOT NULL DEFAULT 0
+);
+
+-- Glavna tabela — katalog gramofonskih ploča u muzičkoj kolekciji
+CREATE TABLE `gramofonska_ploca`
+(
+   `KataloskiBroj` VARCHAR(13) NOT NULL PRIMARY KEY,
+   `NazivAlbuma` VARCHAR(100) NOT NULL,
+   `Izvodjac` VARCHAR(100) NOT NULL,
+   `OznakaZanra` CHAR(2) NOT NULL,
+   `NazivFajlaSlike` VARCHAR(100) NULL,
+   `Cena` DECIMAL(10,2) NULL,
+   `Izdavac` VARCHAR(100) NOT NULL,
+   `GodinaIzdanja` SMALLINT NOT NULL,
+   CONSTRAINT `FK_PLOCA_MUZICKI_ZANR`
+   FOREIGN KEY (`OznakaZanra`) REFERENCES `muzicki_zanr`(`Oznaka`)
+   ON DELETE RESTRICT
+   ON UPDATE CASCADE
+);
+
+-- Nezavisna tabela korisnika (administrator kolekcije)
+CREATE TABLE `KORISNIK`
+(
+   `IDKORISNIKA` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+   `PREZIME` VARCHAR(50) NOT NULL,
+   `IME` VARCHAR(40) NOT NULL,
+   `EMAIL` VARCHAR(60) NOT NULL,
+   `KORISNICKOIME` VARCHAR(30) NOT NULL,
+   `SIFRA` VARCHAR(30) NOT NULL,
+   `URLSLike` VARCHAR(250) NULL,
+   `statusucesca` VARCHAR(30) NOT NULL
+);
+
+-- Celina — zaglavlje dokumenta nabavke (master)
+CREATE TABLE `nabavka`
+(
+   `IDNabavke` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+   `DatumNabavke` DATE NOT NULL,
+   `Dobavljac` VARCHAR(100) NOT NULL,
+   `Napomena` VARCHAR(255) NULL
+);
+
+-- Deo — stavke nabavke (detail)
+CREATE TABLE `stavka_nabavke`
+(
+   `IDStavke` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+   `IDNabavke` INT NOT NULL,
+   `KataloskiBroj` VARCHAR(13) NOT NULL,
+   `Kolicina` INT NOT NULL,
+   `Cena` DECIMAL(10,2) NOT NULL,
+   CONSTRAINT `FK_STAVKA_NABAVKA`
+   FOREIGN KEY (`IDNabavke`) REFERENCES `nabavka`(`IDNabavke`)
+   ON DELETE CASCADE
+   ON UPDATE CASCADE,
+   CONSTRAINT `FK_STAVKA_PLOCA`
+   FOREIGN KEY (`KataloskiBroj`) REFERENCES `gramofonska_ploca`(`KataloskiBroj`)
+   ON DELETE RESTRICT
+   ON UPDATE CASCADE
+);
+
+-- Korisnik za prijavu
+INSERT INTO `KORISNIK`
+(`PREZIME`, `IME`, `EMAIL`, `KORISNICKOIME`, `SIFRA`, `URLSLIKE`, `STATUSUCESCA`)
+VALUES
+('Кази', 'Љубица', 'ljubicakazi@hotmail.com', 'lkazi', 'lk', 'Ljubica.jpg', 'admin');
+
+-- Muzički žanrovi
+INSERT INTO `muzicki_zanr` (`Oznaka`, `Naziv`, `UkupanBrojPloca`)
+VALUES
+('RK', 'Rok', 0),
+('JA', 'Džez', 0),
+('PO', 'Pop', 0),
+('KL', 'Klasična muzika', 0),
+('SO', 'Soul', 0);
+
+-- Primer gramofonskih ploča u kolekciji
+INSERT INTO `gramofonska_ploca`
+(`KataloskiBroj`, `NazivAlbuma`, `Izvodjac`, `OznakaZanra`, `NazivFajlaSlike`, `Cena`, `Izdavac`, `GodinaIzdanja`)
+VALUES
+('5099750442227', 'The Dark Side of the Moon', 'Pink Floyd', 'RK', NULL, 4500.00, 'Harvest', 1973),
+('602527819731', 'Abbey Road', 'The Beatles', 'PO', NULL, 3800.00, 'Apple', 1969),
+('88875134911', 'Kind of Blue', 'Miles Davis', 'JA', NULL, 4200.00, 'Columbia', 1959);
+
+-- Ažuriranje brojača ploča po žanru
+UPDATE `muzicki_zanr`
+SET `UkupanBrojPloca` = (
+    SELECT COUNT(*)
+    FROM `gramofonska_ploca`
+    WHERE `gramofonska_ploca`.`OznakaZanra` = `muzicki_zanr`.`Oznaka`
+);
+
+-- Primer nabavke (master-detail probni podaci)
+INSERT INTO `nabavka` (`DatumNabavke`, `Dobavljac`, `Napomena`)
+VALUES
+('2026-03-15', 'Disksont', 'Redovna nabavka gramofonskih ploča za kolekciju');
+
+INSERT INTO `stavka_nabavke` (`IDNabavke`, `KataloskiBroj`, `Kolicina`, `Cena`)
+VALUES
+(1, '5099750442227', 2, 4500.00),
+(1, '88875134911', 1, 4200.00);

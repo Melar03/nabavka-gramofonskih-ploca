@@ -1,0 +1,56 @@
+USE `GramofonskePloce_VP_2026`;
+
+DROP VIEW IF EXISTS `svipodacioplocamasaslikom`;
+DROP VIEW IF EXISTS `svipodacioplocama`;
+
+CREATE VIEW `svipodacioplocama` AS
+SELECT 
+    `gramofonska_ploca`.`KataloskiBroj`,
+    `gramofonska_ploca`.`NazivAlbuma`,
+    `gramofonska_ploca`.`Izvodjac`,
+    `muzicki_zanr`.`Naziv` AS `NazivZanra`,
+    `gramofonska_ploca`.`Izdavac`,
+    `gramofonska_ploca`.`GodinaIzdanja`
+FROM `gramofonska_ploca`
+INNER JOIN `muzicki_zanr`
+ON `gramofonska_ploca`.`OznakaZanra` = `muzicki_zanr`.`Oznaka`;
+
+CREATE VIEW `svipodacioplocamasaslikom` AS
+SELECT 
+    `gramofonska_ploca`.`KataloskiBroj`,
+    `gramofonska_ploca`.`NazivAlbuma`,
+    `gramofonska_ploca`.`Izvodjac`,
+    `muzicki_zanr`.`Naziv` AS `NazivZanra`,
+    `gramofonska_ploca`.`NazivFajlaSlike`,
+    `gramofonska_ploca`.`Izdavac`,
+    `gramofonska_ploca`.`GodinaIzdanja`
+FROM `gramofonska_ploca`
+INNER JOIN `muzicki_zanr`
+ON `gramofonska_ploca`.`OznakaZanra` = `muzicki_zanr`.`Oznaka`;
+
+DROP PROCEDURE IF EXISTS `DodajPlocu`;
+
+DELIMITER $$
+
+CREATE PROCEDURE `DodajPlocu`
+(
+    IN KataloskiBrojParametar VARCHAR(13),
+    IN NazivAlbumaParametar VARCHAR(100),
+    IN IzvodjacParametar VARCHAR(100),
+    IN OznakaZanraParametar CHAR(2),
+    IN NazivFajlaSlikeParametar VARCHAR(100),
+    IN IzdavacParametar VARCHAR(100),
+    IN GodinaIzdanjaParametar SMALLINT
+)
+BEGIN
+    INSERT INTO `gramofonska_ploca`
+    (`KataloskiBroj`, `NazivAlbuma`, `Izvodjac`, `OznakaZanra`, `NazivFajlaSlike`, `Izdavac`, `GodinaIzdanja`)
+    VALUES
+    (KataloskiBrojParametar, NazivAlbumaParametar, IzvodjacParametar, OznakaZanraParametar, NazivFajlaSlikeParametar, IzdavacParametar, GodinaIzdanjaParametar);
+
+    UPDATE `muzicki_zanr`
+    SET `UkupanBrojPloca` = `UkupanBrojPloca` + 1
+    WHERE `Oznaka` = OznakaZanraParametar;
+END $$
+
+DELIMITER ;
