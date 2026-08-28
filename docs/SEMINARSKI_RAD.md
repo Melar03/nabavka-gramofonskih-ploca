@@ -214,20 +214,33 @@ classDiagram
     Tabela <|-- DBKorisnik
     class PloceController
     class NabavkeController
-    class NabavkaEntitet
-    class StavkaNabavkeEntitet
-    class PlocaEntitet
-    NabavkaEntitet "1" --> "*" StavkaNabavkeEntitet : ListaStavki
-    StavkaNabavkeEntitet --> PlocaEntitet
+    class NabavkaEntitet {
+        ListaStavki
+    }
+    class StavkaNabavkeEntitet {
+        PlocaEntitet Ploca
+        Kolicina
+        Cena
+    }
+    class PlocaEntitet {
+        KataloskiBroj
+        NazivAlbuma
+        Izvodjac
+    }
+    NabavkaEntitet "1" *-- "*" StavkaNabavkeEntitet : ListaStavki
+    StavkaNabavkeEntitet --> PlocaEntitet : Ploca
     PloceController --> DBPloca
     PloceController --> DBPlocaV
     PloceController --> DBZanr
-    NabavkeController --> NabavkaModel
-    NabavkeController --> PlocaModel
     NabavkeController --> DBNabavka
+    NabavkeController --> DBStavkaNabavke
+    NabavkeController --> DBPloca
 ```
 
-Nasleđivanje: klase `DB*` nasleđuju `Tabela`. Kompozicija: `NabavkaEntitet` sadrži listu stavki. Asocijacija: stavka → ploča → žanr.
+Nasleđivanje: klase `DB*` nasleđuju `Tabela`.  
+Kompozicija: `NabavkaEntitet` sadrži `ListaStavki[]` objekata `StavkaNabavkeEntitet`.  
+Asocijacija: `StavkaNabavkeEntitet` ima atribut `$Ploca` tipa `PlocaEntitet` (u bazi FK `stavka_nabavke.KataloskiBroj`).  
+Entitetske klase sadrže samo atribute/reference; mapiranje iz baze je u `DB*` klasama.
 
 ---
 

@@ -67,16 +67,70 @@ class DBNabavka extends Tabela
             "Napomena" => $this->DajVrednostPoRednomBrojuZapisaPoRBPolja($this->Kolekcija, 0, 3)
         );
 
-        $nabavka = NabavkaEntitet::IzRedaBaze($red);
+        $nabavka = new NabavkaEntitet();
+        $nabavka->IDNabavke = $red["IDNabavke"];
+        $nabavka->DatumNabavke = $red["DatumNabavke"];
+        $nabavka->Dobavljac = $red["Dobavljac"];
+        $nabavka->Napomena = $red["Napomena"];
+        $nabavka->ListaStavki = array();
 
-        $StavkaRepo = new DBStavkaNabavke($this->KonekcijaObject, "stavka_nabavke");
+        $StavkaRepo = new DBStavkaNabavke($this->OtvorenaKonekcija, "stavka_nabavke");
         $stavke = $StavkaRepo->DajStavkeKaoModele($IDNabavke);
 
         foreach ($stavke as $stavka) {
-            $nabavka->DodajStavku($stavka);
+            $nabavka->ListaStavki[] = $stavka;
         }
 
         return $nabavka;
+    }
+
+    public function DajSveNabavke($filterDobavljac = null, $filterDatum = null)
+    {
+        $konekcija = $this->OtvorenaKonekcija->konekcijaDB;
+
+        $SQL = "
+        SELECT
+            n.IDNabavke,
+            n.DatumNabavke,
+            n.Dobavljac,
+            n.Napomena,
+            COALESCE(SUM(s.Kolicina * s.Cena), 0) AS UkupnaVrednost
+        FROM `nabavka` n
+        LEFT JOIN `stavka_nabavke` s ON n.IDNabavke = s.IDNabavke
+        WHERE 1=1";
+
+        if ($filterDobavljac != null && $filterDobavljac !== "") {
+            $filterDobavljac = mysqli_real_escape_string($konekcija, $filterDobavljac);
+            $SQL .= " AND n.Dobavljac = '".$filterDobavljac."'";
+        }
+
+        if ($filterDatum != null && $filterDatum !== "") {
+            $filterDatum = mysqli_real_escape_string($konekcija, $filterDatum);
+            $SQL .= " AND n.DatumNabavke = '".$filterDatum."'";
+        }
+
+        $SQL .= "
+        GROUP BY n.IDNabavke, n.DatumNabavke, n.Dobavljac, n.Napomena
+        ORDER BY n.DatumNabavke DESC, n.IDNabavke DESC";
+
+        $this->UcitajSvePoUpitu($SQL);
+
+        return $this->Kolekcija;
+    }
+
+    public function DajNabavkuPoID($IDNabavke)
+    {
+        $konekcija = $this->OtvorenaKonekcija->konekcijaDB;
+        $IDNabavke = mysqli_real_escape_string($konekcija, $IDNabavke);
+
+        $SQL = "SELECT * FROM `nabavka` WHERE IDNabavke = '".$IDNabavke."' LIMIT 1";
+        $this->UcitajSvePoUpitu($SQL);
+
+        if ($this->BrojZapisa == 0) {
+            return null;
+        }
+
+        return mysqli_fetch_assoc($this->Kolekcija);
     }
 }
 

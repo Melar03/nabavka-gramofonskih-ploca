@@ -57,10 +57,77 @@ class DBStavkaNabavke extends Tabela
                 "GodinaIzdanja" => $this->DajVrednostPoRednomBrojuZapisaPoRBPolja($this->Kolekcija, $i, 10)
             );
 
-            $stavke[] = StavkaNabavkeEntitet::IzRedaBaze($red);
+            $stavke[] = $this->NapraviStavkaEntitetIzReda($red);
         }
 
         return $stavke;
+    }
+
+    private function NapraviStavkaEntitetIzReda($red)
+    {
+        $ploca = new PlocaEntitet();
+        $ploca->KataloskiBroj = isset($red["KataloskiBroj"]) ? $red["KataloskiBroj"] : "";
+        $ploca->NazivAlbuma = isset($red["NazivAlbuma"]) ? $red["NazivAlbuma"] : "";
+        $ploca->Izvodjac = isset($red["Izvodjac"]) ? $red["Izvodjac"] : "";
+        $ploca->OznakaZanra = isset($red["OznakaZanra"]) ? $red["OznakaZanra"] : "";
+        $ploca->NazivFajlaSlike = isset($red["NazivFajlaSlike"]) ? $red["NazivFajlaSlike"] : "";
+        $ploca->Izdavac = isset($red["Izdavac"]) ? $red["Izdavac"] : "";
+        $ploca->GodinaIzdanja = isset($red["GodinaIzdanja"]) ? $red["GodinaIzdanja"] : "";
+
+        $stavka = new StavkaNabavkeEntitet();
+        $stavka->IDStavke = isset($red["IDStavke"]) ? $red["IDStavke"] : null;
+        $stavka->IDNabavke = isset($red["IDNabavke"]) ? $red["IDNabavke"] : null;
+        $stavka->Ploca = $ploca;
+        $stavka->Kolicina = isset($red["Kolicina"]) ? $red["Kolicina"] : 0;
+        $stavka->Cena = isset($red["Cena"]) ? $red["Cena"] : 0;
+
+        return $stavka;
+    }
+
+    public function DajStavkeNabavke($IDNabavke)
+    {
+        $konekcija = $this->OtvorenaKonekcija->konekcijaDB;
+        $IDNabavke = mysqli_real_escape_string($konekcija, $IDNabavke);
+
+        $SQL = "
+        SELECT
+            stavka_nabavke.IDStavke,
+            stavka_nabavke.KataloskiBroj,
+            gramofonska_ploca.NazivAlbuma,
+            gramofonska_ploca.Izvodjac,
+            gramofonska_ploca.Izdavac,
+            gramofonska_ploca.GodinaIzdanja,
+            stavka_nabavke.Kolicina,
+            stavka_nabavke.Cena,
+            (stavka_nabavke.Kolicina * stavka_nabavke.Cena) AS Ukupno
+        FROM `stavka_nabavke`
+        INNER JOIN `gramofonska_ploca`
+        ON stavka_nabavke.KataloskiBroj = gramofonska_ploca.KataloskiBroj
+        WHERE stavka_nabavke.IDNabavke = '".$IDNabavke."'
+        ORDER BY stavka_nabavke.IDStavke";
+
+        $this->UcitajSvePoUpitu($SQL);
+
+        return $this->Kolekcija;
+    }
+
+    public function DajUkupnuVrednostNabavke($IDNabavke)
+    {
+        $konekcija = $this->OtvorenaKonekcija->konekcijaDB;
+        $IDNabavke = mysqli_real_escape_string($konekcija, $IDNabavke);
+
+        $SQL = "
+        SELECT COALESCE(SUM(Kolicina * Cena), 0) AS Ukupno
+        FROM `stavka_nabavke`
+        WHERE IDNabavke = '".$IDNabavke."'";
+
+        $this->UcitajSvePoUpitu($SQL);
+
+        if ($this->BrojZapisa == 0) {
+            return 0;
+        }
+
+        return $this->DajVrednostPoRednomBrojuZapisaPoRBPolja($this->Kolekcija, 0, 0);
     }
 }
 

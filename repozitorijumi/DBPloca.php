@@ -85,10 +85,35 @@ class DBPloca extends Tabela
                 "GodinaIzdanja" => $this->DajVrednostPoRednomBrojuZapisaPoRBPolja($this->Kolekcija, $i, 7)
             );
 
-            $ploce[] = PlocaEntitet::IzRedaBaze($red);
+            $ploce[] = $this->NapraviPlocaEntitetIzReda($red);
         }
 
         return $ploce;
+    }
+
+    private function NapraviPlocaEntitetIzReda($red)
+    {
+        $ploca = new PlocaEntitet();
+        $ploca->KataloskiBroj = isset($red["KataloskiBroj"]) ? $red["KataloskiBroj"] : "";
+        $ploca->NazivAlbuma = isset($red["NazivAlbuma"]) ? $red["NazivAlbuma"] : "";
+        $ploca->Izvodjac = isset($red["Izvodjac"]) ? $red["Izvodjac"] : "";
+        $ploca->OznakaZanra = isset($red["OznakaZanra"]) ? $red["OznakaZanra"] : "";
+        $ploca->NazivFajlaSlike = isset($red["NazivFajlaSlike"]) ? $red["NazivFajlaSlike"] : "";
+        $ploca->Izdavac = isset($red["Izdavac"]) ? $red["Izdavac"] : "";
+        $ploca->GodinaIzdanja = isset($red["GodinaIzdanja"]) ? $red["GodinaIzdanja"] : "";
+
+        return $ploca;
+    }
+
+    public function DajSvePloceZaNabavku()
+    {
+        $SQL = "SELECT `KataloskiBroj`, `NazivAlbuma`, `Cena`
+                FROM `gramofonska_ploca`
+                ORDER BY `NazivAlbuma` ASC";
+
+        $this->UcitajSvePoUpitu($SQL);
+
+        return $this->Kolekcija;
     }
 }
 

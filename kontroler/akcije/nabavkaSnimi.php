@@ -44,11 +44,11 @@ $baza = $KonekcijaObject->KompletanNazivBazePodataka;
 
 $listaStavki = nabavkaValidirajStavke($kataloskiBrojNiz, $kolicinaNiz, $cenaNiz, $povratakUrl, $konekcija, $baza);
 
-$NabavkaEntitet = new NabavkaEntitet($datumNabavke, $dobavljac, $napomena);
-
-foreach ($listaStavki as $stavka) {
-    $NabavkaEntitet->DodajStavku($stavka);
-}
+$NabavkaEntitet = new NabavkaEntitet();
+$NabavkaEntitet->DatumNabavke = $datumNabavke;
+$NabavkaEntitet->Dobavljac = $dobavljac;
+$NabavkaEntitet->Napomena = $napomena;
+$NabavkaEntitet->ListaStavki = $listaStavki;
 
 $datumNabavke = mysqli_real_escape_string($konekcija, $datumNabavke);
 $dobavljac = mysqli_real_escape_string($konekcija, $dobavljac);

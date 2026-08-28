@@ -93,8 +93,14 @@ function nabavkaValidirajStavke($kataloskiBrojNiz, $kolicinaNiz, $cenaNiz, $povr
             die("Грешка: Цена мора бити број у опсегу од 1 до 100000.<br><br><a href='".$povratakUrl."'>ПОВРАТАК</a>");
         }
 
-        $PlocaEntitet = new PlocaEntitet($kataloskiBroj);
-        $listaStavki[] = new StavkaNabavkeEntitet($PlocaEntitet, $kolicina, $cena);
+        $PlocaEntitet = new PlocaEntitet();
+        $PlocaEntitet->KataloskiBroj = $kataloskiBroj;
+
+        $stavka = new StavkaNabavkeEntitet();
+        $stavka->Ploca = $PlocaEntitet;
+        $stavka->Kolicina = $kolicina;
+        $stavka->Cena = $cena;
+        $listaStavki[] = $stavka;
     }
 
     return $listaStavki;
